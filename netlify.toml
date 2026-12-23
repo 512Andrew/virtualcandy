@@ -1,12 +1,15 @@
-# Netlify configuration for Next.js deployment
-
 [build]
+  base = "."
   command = "npm run build"
+  publish = "out"
 
-# Next.js plugin for Netlify - handles deployment automatically
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
+# Publish the approved indexable Studio only from production.
+# Branch/deploy previews must remain outside search indexes.
+[context.production.environment]
+  SITE_INDEXABLE = "true"
 
-# Emails plugin - required for email functionality
-[[plugins]]
-  package = "@netlify/plugin-emails"
+[context.deploy-preview.environment]
+  SITE_INDEXABLE = "false"
+
+[context.branch-deploy.environment]
+  SITE_INDEXABLE = "false"
