@@ -11,7 +11,12 @@ for (const page of ['index', 'privacy', 'terms', 'accessibility']) {
 const home = fs.readFileSync('out/index.html', 'utf8');
 assert.ok(home.includes('<fieldset class="inquiry-fields" disabled="">'), 'Inquiry disabled until JavaScript initializes');
 assert.ok(home.includes('<noscript>'), 'No-JavaScript contact guidance');
-assert.equal((home.match(/class="client-card client-/g) || []).length, 7, 'Seven client examples');
+assert.equal((home.match(/class="client-card client-/g) || []).length, 4, 'Four non-real-estate client examples');
+assert.ok(home.includes('Twiztid DreamZ.') && home.includes('https://twiztid-dreamz.com/'), 'Featured Twiztid project');
+assert.ok(!/https:\/\/(?:www\.)?(?:smartlinkrealty\.net|atxcrystal\.com|jeankirkman\.com)/.test(home), 'Realty Link projects separate');
+assert.ok(home.includes('/tesla-brain-mobile.webp') && home.includes('/tesla-brain-optimized.webp'), 'Responsive hero image');
+assert.ok(home.includes('Pause background motion'), 'Motion control');
+assert.ok(fs.existsSync('out/70-rainey/index.html'), 'Existing 70 Rainey archive');
 const robots = fs.readFileSync('out/robots.txt','utf8');
 assert.ok(robots.includes(live ? 'Allow: /' : 'Disallow: /'));
 const image = fs.readFileSync('out/opengraph-image');

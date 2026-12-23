@@ -1,3 +1,9 @@
+# Virtual Candy Studio
+
+The active public website is the [Virtual Candy Studio](https://www.virtualcandy.com/). See [LAUNCH.md](LAUNCH.md) for the current static build, release and verification workflow, and [STUDIO-DRAFT.md](STUDIO-DRAFT.md) for the studio product direction. The historical implementation notes below describe the earlier Candyverse prototype, retained for reference rather than the deployed homepage.
+
+---
+
 # VirtualCandy
 
 VirtualCandy.com is a hybrid content + affiliate shop with an interactive "Candyverse" modal that maps flavors like planets → constellations → products. The site is static-first and progressively enhanced; affiliate links open on partner sites.

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import ThemePicker from "./ThemePicker";
 import { validateInquiryContact } from "@/lib/inquiry";
@@ -88,6 +88,15 @@ export default function Home() {
     () => false
   );
   const sendingRef = useRef(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const [motionPaused, setMotionPaused] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
+  useEffect(() => {
+    if (!heroRef.current || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => setHeroVisible(entry.isIntersecting), { threshold: 0.01 });
+    observer.observe(heroRef.current);
+    return () => observer.disconnect();
+  }, []);
   const [sending, setSending] = useState(false);
   const [menu, setMenu] = useState(false),
     [pkg, setPkg] = useState("launch"),
@@ -163,14 +172,14 @@ export default function Home() {
         Skip to content
       </a>
       <header className="header">
-        <a href="#" className="brand" aria-label="Virtual Candy Studio home">
+        <Link href="/" className="brand" aria-label="Virtual Candy Studio home">
           <span className="mark">
             vc<span>✳</span>
           </span>
           <span>
             virtual candy<small>INDEPENDENT DIGITAL STUDIO</small>
           </span>
-        </a>
+        </Link>
         <ThemePicker />
         <button
           className="menu"
@@ -192,7 +201,20 @@ export default function Home() {
         </nav>
       </header>
       <main id="main" tabIndex={-1}>
-        <section className="hero">
+        <section className="hero hero-powered" ref={heroRef} data-motion={motionPaused || !heroVisible ? "paused" : "running"}>
+          <div className="brain-scene" aria-hidden="true">
+            <div className="brain-depth">
+              <picture className="brain-picture">
+                <source media="(max-width: 760px)" type="image/webp" srcSet="/tesla-brain-mobile.webp" />
+                <source type="image/webp" srcSet="/tesla-brain-optimized.webp" />
+                {/* Original PNG fallback; modern browsers use the local optimized source. */}
+                <img src="/tesla-brain.png" alt="" width={1024} height={1536} fetchPriority="high" decoding="async" />
+              </picture>
+              <span className="brain-halo" />
+              <span className="brain-orbit" />
+            </div>
+            <span className="brain-scrim" />
+          </div>
           <div className="hero-copy">
             <div className="eyebrow">GOOD IDEAS DESERVE TO GET OUT THERE.</div>
             <h1>
@@ -213,21 +235,15 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-art">
-            <Image
-              className="hero-sculpture"
-              src="/tesla-brain.png"
-              alt="A pink glass brain atop a copper Tesla coil, sparking with lime-green electricity."
-              fill
-              priority
-              unoptimized
-              sizes="(max-width: 760px) 88vw, 44vw"
-            />
             <div className="art-label">
               IMAGINATION,
               <br />
               PUT TO WORK.
             </div>
             <span className="art-index">VC / STUDIO NO. 01</span>
+            <button className="motion-control" type="button" onClick={() => setMotionPaused((value) => !value)}>
+              {motionPaused ? "Play background motion" : "Pause background motion"}
+            </button>
           </div>
           <div className="hero-foot">
             <span>INDEPENDENT SPIRIT. PRACTICAL THINKING.</span>
@@ -295,24 +311,32 @@ export default function Home() {
               <span>The same curiosity.</span>
             </h2>
             <p>
-              Independent businesses, distinct personalities. Explore a few of the clients in our
-              growing circle.
+              Independent businesses, distinct personalities. Our favorite work gives an idea a clear identity and a useful next step.
             </p>
           </div>
+          <article className="featured-project">
+            <a className="featured-visual" href="https://twiztid-dreamz.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit Twiztid DreamZ (opens in a new tab)">
+              <Image src="/work/twiztid-dreamz.jpg" alt="Twiztid DreamZ share design: Twisting Dreams into Reality, custom treats and party decor" width={1200} height={630} unoptimized loading="lazy" sizes="(max-width: 760px) 88vw, 48vw" />
+            </a>
+            <div className="featured-detail">
+              <span className="eyebrow">FEATURED PROJECT / LIVE STOREFRONT</span>
+              <h3>Twiztid DreamZ.</h3>
+              <p>A boutique celebration business with a website that turns creative ideas into a practical starting point. We built a mobile-friendly product collection, interactive quote planner and launch-ready search and social foundations.</p>
+              <ul className="project-tags" aria-label="Project services"><li>Website design</li><li>Interactive catalog</li><li>Quote workflow</li><li>Brand &amp; launch assets</li></ul>
+              <a href="https://twiztid-dreamz.com/" className="button lime" target="_blank" rel="noopener noreferrer">Explore the live site <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></a>
+            </div>
+          </article>
           <div className="client-grid">
             {[
               ["Adam’s Wrench", "adamswrench.com", "AW"],
-              ["SmartLink Realty", "smartlinkrealty.net", "SL"],
-              ["Crystal Rivas · ATX Crystal", "atxcrystal.com", "CR"],
               ["Texas Prime Credit", "texasprimecredit.com", "TP"],
               ["Psych Services of Roane County", "psych-services-wv.com", "PS"],
-              ["Jean Kirkman", "jeankirkman.com", "JK"],
               ["T&K USA TX", "tkusatx.com", "TK"],
             ].map(([name, domain, initials], i) => (
               <a
                 className={`client-card client-${i}`}
                 key={domain}
-                href={`https://www.${domain}`}
+                href={`https://${domain}/`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Visit ${name} (opens in a new tab)`}
@@ -330,6 +354,7 @@ export default function Home() {
               </a>
             ))}
           </div>
+          <p className="realty-link-note">Our real estate website, IDX and related digital solutions are developed separately through Realty Link Digital Services.</p>
           <a
             className="candyverse"
             href="https://69165cdab57dc2c842d66ae3--melodious-squirrel-f66679.netlify.app"
@@ -664,14 +689,14 @@ export default function Home() {
         </section>
       </main>
       <footer>
-        <a className="brand" href="#">
+        <Link className="brand" href="/" aria-label="Virtual Candy Studio home">
           <span className="mark">
             vc<span>✳</span>
           </span>
           <span>
             virtual candy<small>STUDIO</small>
           </span>
-        </a>
+        </Link>
         <p>Good ideas. Made useful.</p>
         <div>
           <a href="#faq">FAQs</a>

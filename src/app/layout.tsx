@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     title: "Virtual Candy Studio",
     description: "Distinctive websites. Clearer stories. Systems that save you time.",
     type: "website",
+    url: siteUrl,
     siteName: "Virtual Candy Studio",
     locale: "en_US",
     images: [

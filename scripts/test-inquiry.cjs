@@ -32,6 +32,7 @@ vm.runInNewContext(code, {
     if (id === 'react/jsx-runtime') return React;
     if (id === 'react') return {
       useRef: (value) => ({ current: value }),
+      useEffect: () => {},
       useState: (value) => [value, () => {}],
       useSyncExternalStore: () => true,
     };
