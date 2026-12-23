@@ -2,6 +2,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import ThemePicker from "./ThemePicker";
+import { validateInquiryContact } from "@/lib/inquiry";
 
 const money = (n: number) =>
   new Intl.NumberFormat("en-US", {
@@ -101,6 +102,16 @@ export default function Home() {
   async function handleInquiry(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    const contact = validateInquiryContact(data);
+    const form = e.currentTarget;
+    for (const field of ["name", "email"] as const) {
+      const input = form.elements.namedItem(field) as HTMLInputElement;
+      input.value = contact[field];
+      input.setCustomValidity(contact.errors[field]);
+      data.set(field, contact[field]);
+    }
+    // Recheck here as well as native submit validation, before any network request.
+    if (!form.reportValidity()) return;
     const text =
       summary +
       `\n\nName: ${data.get("name")}\nEmail: ${data.get("email")}\nBusiness: ${data.get("business")}\nGoal: ${data.get("message")}\n`;
@@ -600,11 +611,26 @@ export default function Home() {
               <div className="form-row">
                 <label>
                   Your name (required)
-                  <input name="name" autoComplete="name" required maxLength={100} />
+                  <input
+                    name="name"
+                    autoComplete="name"
+                    required
+                    pattern={".*\\S.*"}
+                    title="Please enter your name."
+                    maxLength={100}
+                    onInput={(e) => e.currentTarget.setCustomValidity("")}
+                  />
                 </label>
                 <label>
                   Email address (required)
-                  <input type="email" name="email" autoComplete="email" required maxLength={200} />
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    required
+                    maxLength={200}
+                    onInput={(e) => e.currentTarget.setCustomValidity("")}
+                  />
                 </label>
               </div>
               <label>

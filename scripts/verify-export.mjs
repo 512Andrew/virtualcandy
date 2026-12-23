@@ -26,4 +26,11 @@ for (const field of ['form-name', 'name', 'email', 'business', 'message', 'brief
 }
 assert.ok(skeleton.includes('name="studio-inquiry"'));
 assert.ok(skeleton.includes('netlify-honeypot="bot-field"'));
+for (const [label, html] of [['visible', home], ['registration', skeleton]]) {
+  for (const field of ['name', 'email']) {
+    const tag = html.match(new RegExp(`<input[^>]*name="${field}"[^>]*>`))?.[0];
+    assert.ok(tag && /\brequired(?:[ =>])/.test(tag), `${label}: ${field} required`);
+  }
+  assert.ok(html.includes('pattern=".*\\S.*"'), `${label}: nonblank name constraint`);
+}
 console.log('Netlify form registration and submission fields match.');
